@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>KARA | Fusion Kitchen & Bar | Bali</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&family=Playfair+Display:ital@1&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            sand:   '#F5F0E8',
+            linen:  '#EDE8DD',
+            clay:   '#C9A96E',
+            terra:  '#8B5E3C',
+            bark:   '#3D2B1F',
+            smoke:  '#1A1714',
+            moss:   '#5C6B4A',
+            ivory:  '#FAF8F4',
+          },
+          fontFamily: {
+            display: ['Cormorant Garamond', 'serif'],
+            body:    ['DM Sans', 'sans-serif'],
+            italic:  ['Playfair Display', 'serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background-color: #FAF8F4;
+      color: #1A1714;
+      overflow-x: hidden;
+    }
+
+    /* ── CURSOR ── */
+    * { cursor: none !important; }
+    #cursor {
+      width: 10px; height: 10px;
+      background: #C9A96E;
+      border-radius: 50%;
+      position: fixed; top: 0; left: 0;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: width .25s, height .25s, background .25s;
+      mix-blend-mode: multiply;
+    }
+    #cursor.expand { width: 48px; height: 48px; background: rgba(201,169,110,0.25); }
+
+    /* ── NAVBAR ── */
+    #navbar {
+      transition: background .4s, backdrop-filter .4s, box-shadow .4s;
+    }
+    #navbar.scrolled {
+      background: rgba(250,248,244,0.92) !important;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 1px 0 rgba(61,43,31,.08);
+    }
+
+    /* ── HERO ── */
+    .hero-bg {
+      background-image:
+        linear-gradient(to bottom, rgba(26,23,20,0.52) 0%, rgba(26,23,20,0.3) 60%, rgba(26,23,20,0.72) 100%),
+        url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1800&q=80&fit=crop');
+      background-size: cover;
+      background-position: center;
+    }
+
+    /* ── SECTION DIVIDER ── */
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #C9A96E 30%, #C9A96E 70%, transparent);
+      opacity: .4;
+    }
+
+    /* ── SCROLL REVEAL ── */
+    .reveal { opacity: 0; transform: translateY(32px); transition: opacity .8s ease, transform .8s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal-delay-1 { transition-delay: .1s; }
+    .reveal-delay-2 { transition-delay: .2s; }
+    .reveal-delay-3 { transition-delay: .3s; }
+    .reveal-delay-4 { transition-delay: .4s; }
+
+    /* ── MENU TABS ── */
+    .tab-btn { position: relative; }
+    .tab-btn::after {
+      content: '';
+      position: absolute;
+      bottom: -2px; left: 0; right: 0;
+      height: 1px;
+      background: #C9A96E;
+      transform: scaleX(0);
+      transition: transform .3s;
+    }
+    .tab-btn.active::after { transform: scaleX(1); }
+
+    /* ── GALLERY GRID ── */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: auto;
+      gap: 12px;
+    }
+    .gallery-grid .g-tall { grid-row: span 2; }
+    @media(max-width:768px) {
+      .gallery-grid { grid-template-columns: repeat(2, 1fr); }
+      .gallery-grid .g-tall { grid-row: span 1; }
+    }
+
+    /* ── PARALLAX BAND ── */
+    .parallax-band {
+      background-image:
+        linear-gradient(rgba(26,23,20,.68), rgba(26,23,20,.68)),
+        url('https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1600&q=80&fit=crop');
+      background-size: cover;
+      background-attachment: fixed;
+      background-position: center;
+    }
+
+    /* ── ACCORDION ── */
+    .acc-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height .45s ease, padding .45s ease;
+    }
+    .acc-body.open { max-height: 400px; padding-top: 1rem; padding-bottom: 1rem; }
+
+    /* ── RESERVATION MODAL ── */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(26,23,20,.72);
+      backdrop-filter: blur(8px);
+      z-index: 1000;
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity .4s;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: auto; }
+    .modal-box {
+      transform: translateY(24px);
+      transition: transform .4s;
+    }
+    .modal-overlay.open .modal-box { transform: translateY(0); }
+
+    /* ── INPUT STYLE ── */
+    .inp {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid rgba(201,169,110,.5);
+      padding: .6rem 0;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .875rem;
+      color: #1A1714;
+      outline: none;
+      transition: border-color .3s;
+    }
+    .inp::placeholder { color: rgba(61,43,31,.4); }
+    .inp:focus { border-color: #C9A96E; }
+    .inp-dark {
+      border-bottom-color: rgba(201,169,110,.4);
+      color: #FAF8F4;
+    }
+    .inp-dark::placeholder { color: rgba(250,248,244,.35); }
+
+    /* ── BTN ── */
+    .btn-gold {
+      display: inline-block;
+      padding: .85rem 2.5rem;
+      background: #C9A96E;
+      color: #1A1714;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .8rem;
+      font-weight: 500;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      border: none;
+      cursor: none !important;
+      transition: background .3s, color .3s, transform .2s;
+    }
+    .btn-gold:hover { background: #B8924A; transform: translateY(-2px); }
+
+    .btn-outline {
+      display: inline-block;
+      padding: .85rem 2.5rem;
+      border: 1px solid #C9A96E;
+      color: #C9A96E;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .8rem;
+      font-weight: 500;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      background: transparent;
+      cursor: none !important;
+      transition: background .3s, color .3s, transform .2s;
+    }
+    .btn-outline:hover { background: #C9A96E; color: #1A1714; transform: translateY(-2px); }
+
+    /* ── MOBILE NAV ── */
+    #mobile-menu {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height .5s ease;
+    }
+    #mobile-menu.open { max-height: 600px; }
+
+    /* ── NOISE OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9998;
+      opacity: .5;
+    }
+
+    /* ── BLOG CARD HOVER ── */
+    .blog-card img { transition: transform .6s ease; }
+    .blog-card:hover img { transform: scale(1.04); }
+
+    /* ── MARQUEE ── */
+    @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+    .marquee-track { animation: marquee 22s linear infinite; display: flex; white-space: nowrap; }
+
+    /* ── TIMELINE (events) ── */
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 8px;
+      width: 6px; height: 6px;
+      background: #C9A96E;
+      border-radius: 50%;
+    }
+
+    /* ── TESTIMONIAL ── */
+    .testimonial-slide { display: none; }
+    .testimonial-slide.active { display: block; }
+
+    /* star ★ */
+    .star { color: #C9A96E; }
+  </style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div id="cursor"></div>
+
+<!-- ══════════════════════════════════════════
+     RESERVATION MODAL
+══════════════════════════════════════════ -->
+<div id="modal" class="modal-overlay" onclick="closeModal(event)">
+  <div class="modal-box bg-ivory w-full max-w-lg mx-4 p-10 relative">
+    <button onclick="toggleModal(false)" class="absolute top-5 right-6 text-bark/40 hover:text-bark text-2xl leading-none">×</button>
+    <p class="font-display text-xs tracking-[.2em] uppercase text-clay mb-2">Book a Table</p>
+    <h2 class="font-display text-3xl font-light text-bark mb-8">Make a Reservation</h2>
+    <div class="grid grid-cols-2 gap-x-6 gap-y-6">
+      <div class="col-span-2 sm:col-span-1">
+        <label class="text-xs tracking-widest uppercase text-terra/60 block mb-1">Full Name</label>
+        <input class="inp" placeholder="Your name">
+      </div>
+      <div class="col-span-2 sm:col-span-1">
+        <label class="text-xs tracking-widest uppercase text-terra/60 block mb-1">Email</label>
+        <input class="inp" placeholder="you@email.com">
+      </div>
+      <div class="col-span-2 sm:col-span-1">
+        <label class="text-xs tracking-widest uppercase text-terra/60 block mb-1">Date</label>
+        <input class="inp" type="date">
+      </div>
+      <div class="col-span-2 sm:col-span-1">
+        <label class="text-xs tracking-widest uppercase text-terra/60 block mb-1">Time</label>
+        <select class="inp">
+          <option>12:00 PM</option><option>12:30 PM</option>
+          <option>1:00 PM</option><option>6:00 PM</option>
+          <option>6:30 PM</option><option>7:00 PM</option>
+          <option>7:30 PM</option><option>8:00 PM</option>
+          <option>8:30 PM</option><option>9:00 PM</option>
+        </select>
+      </div>
+      <div class="col-span-2">
+        <label class="text-xs tracking-widest uppercase text-terra/60 block mb-1">Guests</label>
+        <select class="inp">
+          <option>1 Person</option><option>2 People</option>
+          <option>3 People</option><option>4 People</option>
+          <option>5 People</option><option>6 People</option>
+          <option>7+ People (Group Booking)</option>
+        </select>
+      </div>
+      <div class="col-span-2">
+        <label class="text-xs tracking-widest uppercase text-terra/60 block mb-1">Special Requests</label>
+        <input class="inp" placeholder="Allergies, celebrations, seating preferences…">
+      </div>
+    </div>
+    <button class="btn-gold mt-8 w-full text-center" onclick="toggleModal(false)">Confirm Reservation</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     NAVBAR
+══════════════════════════════════════════ -->
+<nav id="navbar" class="fixed top-0 left-0 right-0 z-50 px-6 lg:px-16 py-5">
+  <div class="flex items-center justify-between">
+    <!-- Logo -->
+    <a href="#home" class="flex items-center gap-3 group">
+      <span class="text-clay text-lg leading-none">✦</span>
+      <span class="font-display text-2xl tracking-[.15em] text-smoke font-light transition-colors group-hover:text-clay">KARA</span>
+    </a>
+
+    <!-- Desktop Nav -->
+    <ul class="hidden lg:flex items-center gap-8">
+      <li><a href="#home"     class="nav-link text-xs tracking-widest uppercase text-bark/70 hover:text-clay transition-colors">Home</a></li>
+      <li><a href="#menu"     class="nav-link text-xs tracking-widest uppercase text-bark/70 hover:text-clay transition-colors">Menu</a></li>
+      <li><a href="#gallery"  class="nav-link text-xs tracking-widest uppercase text-bark/70 hover:text-clay transition-colors">Gallery</a></li>
+      <li><a href="#events"   class="nav-link text-xs tracking-widest uppercase text-bark/70 hover:text-clay transition-colors">Events & Catering</a></li>
+      <li><a href="#group"    class="nav-link text-xs tracking-widest uppercase text-bark/70 hover:text-clay transition-colors">Group Booking</a></li>
+      <li><a href="#about"    class="nav-link text-xs tracking-widest uppercase text-bark/70 hover:text-clay transition-colors">About</a></li>
+      <li><a href="#blog"     class="nav-link text-xs tracking-widest uppercase text-bark/70 hover:text-clay transition-colors">Blog</a></li>
+    </ul>
+
+    <!-- CTA + hamburger -->
+    <div class="flex items-center gap-4">
+      <button class="btn-gold hidden lg:inline-block py-3 px-6 text-xs" onclick="toggleModal(true)">Reserve</button>
+      <button id="hamburger" class="lg:hidden flex flex-col gap-1.5 p-1" onclick="toggleMobileMenu()">
+        <span class="ham-bar block w-6 h-px bg-smoke transition-all"></span>
+        <span class="ham-bar block w-4 h-px bg-smoke transition-all ml-auto"></span>
+        <span class="ham-bar block w-6 h-px bg-smoke transition-all"></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile menu -->
+  <div id="mobile-menu" class="lg:hidden">
+    <ul class="pt-6 pb-4 flex flex-col gap-5 border-t border-clay/20 mt-4">
+      <li><a href="#home"    onclick="toggleMobileMenu()" class="text-sm tracking-widest uppercase text-bark/70 hover:text-clay transition-colors block">Home</a></li>
+      <li><a href="#menu"    onclick="toggleMobileMenu()" class="text-sm tracking-widest uppercase text-bark/70 hover:text-clay transition-colors block">Menu</a></li>
+      <li><a href="#gallery" onclick="toggleMobileMenu()" class="text-sm tracking-widest uppercase text-bark/70 hover:text-clay transition-colors block">Gallery</a></li>
+      <li><a href="#events"  onclick="toggleMobileMenu()" class="text-sm tracking-widest uppercase text-bark/70 hover:text-clay transition-colors block">Events & Catering</a></li>
+      <li><a href="#group"   onclick="toggleMobileMenu()" class="text-sm tracking-widest uppercase text-bark/70 hover:text-clay transition-colors block">Group Booking</a></li>
+      <li><a href="#about"   onclick="toggleMobileMenu()" class="text-sm tracking-widest uppercase text-bark/70 hover:text-clay transition-colors block">About</a></li>
+      <li><a href="#blog"    onclick="toggleMobileMenu()" class="text-sm tracking-widest uppercase text-bark/70 hover:text-clay transition-colors block">Blog</a></li>
+      <li><button class="btn-gold w-full" onclick="toggleMobileMenu(); toggleModal(true)">Reserve a Table</button></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════════
+     HERO
+══════════════════════════════════════════ -->
+<section id="home" class="hero-bg min-h-screen flex flex-col justify-end pb-20 px-6 lg:px-20 relative">
+  <!-- top badge -->
+  <div class="absolute top-36 left-6 lg:left-20 flex items-center gap-3 reveal">
+    <div class="w-8 h-px bg-clay"></div>
+    <p class="text-clay text-xs tracking-[.25em] uppercase">Seminyak · Bali</p>
+  </div>
+
+  <!-- hero text -->
+  <div class="max-w-3xl">
+    <h1 class="font-display text-white font-light leading-[1.05] reveal reveal-delay-1"
+        style="font-size: clamp(3.5rem, 8vw, 7rem);">
+      Where the<br>
+      <em class="italic text-clay">East meets</em><br>
+      the West
+    </h1>
+    <p class="text-white/60 text-sm tracking-wide mt-6 max-w-md font-light reveal reveal-delay-2">
+      A culinary journey through Asia-Pacific flavours, crafted with local ingredients and a contemporary Balinese soul.
+    </p>
+    <div class="flex flex-wrap gap-4 mt-10 reveal reveal-delay-3">
+      <button class="btn-gold" onclick="toggleModal(true)">Reserve a Table</button>
+      <a href="#menu" class="btn-outline border-white/40 text-white hover:border-clay">View Menu</a>
+    </div>
+  </div>
+
+  <!-- scroll hint -->
+  <div class="absolute bottom-8 right-8 lg:right-20 flex flex-col items-center gap-2 reveal reveal-delay-4">
+    <span class="text-white/30 text-xs tracking-widest uppercase" style="writing-mode:vertical-rl">Scroll</span>
+    <div class="w-px h-12 bg-clay/40 relative overflow-hidden">
+      <div class="absolute top-0 w-full bg-clay" style="height:30%;animation:scrollDown 1.6s ease infinite"></div>
+    </div>
+  </div>
+</section>
+
+<style>
+@keyframes scrollDown {
+  0%   { transform: translateY(-100%); }
+  100% { transform: translateY(400%); }
+}
+</style>
+
+<!-- ══════════════════════════════════════════
+     MARQUEE BAR
+══════════════════════════════════════════ -->
+<div class="bg-clay/10 border-y border-clay/20 py-4 overflow-hidden">
+  <div class="marquee-track">
+    <span class="text-xs tracking-[.25em] uppercase text-terra/60 mx-8">Asian Fusion</span>
+    <span class="text-clay mx-6">✦</span>
+    <span class="text-xs tracking-[.25em] uppercase text-terra/60 mx-8">Farm to Table</span>
+    <span class="text-clay mx-6">✦</span>
+    <span class="text-xs tracking-[.25em] uppercase text-terra/60 mx-8">Craft Cocktails</span>
+    <span class="text-clay mx-6">✦</span>
+    <span class="text-xs tracking-[.25em] uppercase text-terra/60 mx-8">Vegan Friendly</span>
+    <span class="text-clay mx-6">✦</span>
+    <span class="text-xs tracking-[.25em] uppercase text-terra/60 mx-8">Gluten Free Options</span>
+    <span class="text-clay mx-6">✦</span>
+    <span class="text-xs tracking-[.25em] uppercase text-terra/60 mx-8">Live Music Fridays</span>
+    <span class="text-clay mx-6">✦</span>
+    <!-- duplicate for seamless loop -->
+    <span class="text-xs tracking-[.25em] uppercase text-terra/60 mx-8">Asian Fusion</span>
+    <span class="text-clay mx-6">✦</span>
+    <span class="text-xs tracking-[.25em] uppercase text-terra/60 mx-8">Farm to Table</span>
+    <span class="text-clay mx-6">✦</span>
+    <span class="text-xs tracking-[.25em] uppercase text-terra/60 mx-8">Craft Cocktails</span>
+    <span class="text-clay mx-6">✦</span>
+    <span class="text-xs tracking-[.25em] uppercase text-terra/60 mx-8">Vegan Friendly</span>
+    <span class="text-clay mx-6">✦</span>
+    <span class="text-xs tracking-[.25em] uppercase text-terra/60 mx-8">Gluten Free Options</span>
+    <span class="text-clay mx-6">✦</span>
+    <span class="text-xs tracking-[.25em] uppercase text-terra/60 mx-8">Live Music Fridays</span>
+    <span class="text-clay mx-6">✦</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     ABOUT INTRO (brief)
+══════════════════════════════════════════ -->
+<section class="py-24 px-6 lg:px-20">
+  <div class="max-w-7xl mx-auto grid lg:grid-cols-2 gap-16 items-center">
+    <div class="reveal">
+      <p class="text-clay text-xs tracking-[.25em] uppercase mb-4">Our Story</p>
+      <h2 class="font-display text-4xl lg:text-5xl font-light text-bark leading-tight">
+        Rooted in Bali,<br>inspired by <em class="italic">the world</em>
+      </h2>
+      <div class="divider my-8 w-32"></div>
+      <p class="text-bark/60 text-sm leading-relaxed font-light mb-4">
+        KARA was born from a simple obsession — to bring together the bold umami of Japanese ramen, the delicate aromatics of Thai cuisine, and the rustic soul of Indonesian cooking, all reimagined through a modern, conscientious lens.
+      </p>
+      <p class="text-bark/60 text-sm leading-relaxed font-light mb-8">
+        Nestled in the heart of Seminyak, our open-air kitchen celebrates Bali's abundance: every ingredient sourced locally, every dish a new conversation between traditions.
+      </p>
+      <a href="#about" class="btn-outline">Meet the Team</a>
+    </div>
+    <div class="reveal reveal-delay-2 grid grid-cols-2 gap-4">
+      <img src="https://images.unsplash.com/photo-1600891964092-4316c288032e?w=600&q=80&fit=crop" alt="dish" class="w-full h-64 object-cover">
+      <img src="https://images.unsplash.com/photo-1555126634-323283e090fa?w=600&q=80&fit=crop" alt="interior" class="w-full h-64 object-cover mt-10">
+    </div>
+  </div>
+</section>
+
+<!-- stats bar -->
+<div class="bg-linen border-y border-clay/15 py-12 px-6 lg:px-20 reveal">
+  <div class="max-w-4xl mx-auto grid grid-cols-2 lg:grid-cols-4 gap-8 text-center">
+    <div>
+      <p class="font-display text-5xl font-light text-clay">12</p>
+      <p class="text-xs tracking-widest uppercase text-bark/50 mt-1">Years in Bali</p>
+    </div>
+    <div>
+      <p class="font-display text-5xl font-light text-clay">6</p>
+      <p class="text-xs tracking-widest uppercase text-bark/50 mt-1">Cuisines Blended</p>
+    </div>
+    <div>
+      <p class="font-display text-5xl font-light text-clay">94%</p>
+      <p class="text-xs tracking-widest uppercase text-bark/50 mt-1">Local Ingredients</p>
+    </div>
+    <div>
+      <p class="font-display text-5xl font-light text-clay">18+</p>
+      <p class="text-xs tracking-widest uppercase text-bark/50 mt-1">Awards Won</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     MENU SECTION
+══════════════════════════════════════════ -->
+<section id="menu" class="py-24 px-6 lg:px-20">
+  <div class="max-w-7xl mx-auto">
+    <div class="text-center mb-16 reveal">
+      <p class="text-clay text-xs tracking-[.25em] uppercase mb-3">What We Serve</p>
+      <h2 class="font-display text-4xl lg:text-5xl font-light text-bark">Our Menu</h2>
+    </div>
+
+    <!-- Tabs -->
+    <div class="flex justify-center gap-8 mb-12 reveal">
+      <button class="tab-btn active text-xs tracking-widest uppercase text-bark pb-2" onclick="switchTab(this,'starters')">Starters</button>
+      <button class="tab-btn text-xs tracking-widest uppercase text-bark/40 hover:text-bark pb-2" onclick="switchTab(this,'mains')">Mains</button>
+      <button class="tab-btn text-xs tracking-widest uppercase text-bark/40 hover:text-bark pb-2" onclick="switchTab(this,'desserts')">Desserts</button>
+      <button class="tab-btn text-xs tracking-widest uppercase text-bark/40 hover:text-bark pb-2" onclick="switchTab(this,'drinks')">Drinks</button>
+    </div>
+
+    <!-- Starters -->
+    <div id="tab-starters" class="tab-content grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+      <div class="menu-card border border-clay/20 p-6 hover:border-clay/60 transition-all group reveal">
+        <div class="overflow-hidden mb-4 h-44">
+          <img src="https://images.unsplash.com/photo-1547592166-23ac45744acd?w=600&q=80&fit=crop" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="Tuna Tataki">
+        </div>
+        <div class="flex justify-between items-start mb-2">
+          <h3 class="font-display text-xl font-light text-bark">Tuna Tataki</h3>
+          <span class="text-clay font-display text-lg">IDR 145K</span>
+        </div>
+        <p class="text-bark/50 text-xs leading-relaxed">Seared albacore, yuzu ponzu, microgreens, sesame oil — a Japanese classic with a Balinese twist.</p>
+        <span class="inline-block mt-3 text-xs tracking-widest text-moss border border-moss/40 px-2 py-0.5">GF · DF</span>
+      </div>
+      <div class="menu-card border border-clay/20 p-6 hover:border-clay/60 transition-all group reveal reveal-delay-1">
+        <div class="overflow-hidden mb-4 h-44">
+          <img src="https://images.unsplash.com/photo-1533007716222-4b465613a984?w=600&q=80&fit=crop" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="Tempeh Tacos">
+        </div>
+        <div class="flex justify-between items-start mb-2">
+          <h3 class="font-display text-xl font-light text-bark">Tempeh Tacos</h3>
+          <span class="text-clay font-display text-lg">IDR 95K</span>
+        </div>
+        <p class="text-bark/50 text-xs leading-relaxed">Crispy local tempeh, sambal verde, pickled mango, coconut slaw on rice flour tortillas.</p>
+        <span class="inline-block mt-3 text-xs tracking-widest text-moss border border-moss/40 px-2 py-0.5">VG · GF</span>
+      </div>
+      <div class="menu-card border border-clay/20 p-6 hover:border-clay/60 transition-all group reveal reveal-delay-2">
+        <div class="overflow-hidden mb-4 h-44">
+          <img src="https://images.unsplash.com/photo-1626645738196-c2a7c87a8f58?w=600&q=80&fit=crop" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="Prawn Dumplings">
+        </div>
+        <div class="flex justify-between items-start mb-2">
+          <h3 class="font-display text-xl font-light text-bark">Prawn Dumplings</h3>
+          <span class="text-clay font-display text-lg">IDR 125K</span>
+        </div>
+        <p class="text-bark/50 text-xs leading-relaxed">Steamed har gow, chilli ginger broth, crispy shallots, fresh kaffir lime.</p>
+        <span class="inline-block mt-3 text-xs tracking-widest text-moss border border-moss/40 px-2 py-0.5">DF</span>
+      </div>
+    </div>
+
+    <!-- Mains (hidden) -->
+    <div id="tab-mains" class="tab-content hidden grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+      <div class="menu-card border border-clay/20 p-6 hover:border-clay/60 transition-all group">
+        <div class="overflow-hidden mb-4 h-44">
+          <img src="https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=600&q=80&fit=crop" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="Wagyu Rendang">
+        </div>
+        <div class="flex justify-between items-start mb-2">
+          <h3 class="font-display text-xl font-light text-bark">Wagyu Rendang</h3>
+          <span class="text-clay font-display text-lg">IDR 320K</span>
+        </div>
+        <p class="text-bark/50 text-xs leading-relaxed">48-hour braised Australian wagyu, Padang rendang spices, coconut rice, achar.</p>
+        <span class="inline-block mt-3 text-xs tracking-widest text-moss border border-moss/40 px-2 py-0.5">GF</span>
+      </div>
+      <div class="menu-card border border-clay/20 p-6 hover:border-clay/60 transition-all group">
+        <div class="overflow-hidden mb-4 h-44">
+          <img src="https://images.unsplash.com/photo-1618367588411-d9a90fefa881?w=600&q=80&fit=crop" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="Truffle Ramen">
+        </div>
+        <div class="flex justify-between items-start mb-2">
+          <h3 class="font-display text-xl font-light text-bark">Truffle Tonkotsu</h3>
+          <span class="text-clay font-display text-lg">IDR 195K</span>
+        </div>
+        <p class="text-bark/50 text-xs leading-relaxed">18-hour pork bone broth, black truffle oil, sous-vide chashu, jammy egg.</p>
+      </div>
+      <div class="menu-card border border-clay/20 p-6 hover:border-clay/60 transition-all group">
+        <div class="overflow-hidden mb-4 h-44">
+          <img src="https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=600&q=80&fit=crop" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="Barramundi">
+        </div>
+        <div class="flex justify-between items-start mb-2">
+          <h3 class="font-display text-xl font-light text-bark">Jimbaran Barramundi</h3>
+          <span class="text-clay font-display text-lg">IDR 245K</span>
+        </div>
+        <p class="text-bark/50 text-xs leading-relaxed">Pan-seared local barramundi, lemongrass beurre blanc, jasmine rice, herb oil.</p>
+        <span class="inline-block mt-3 text-xs tracking-widest text-moss border border-moss/40 px-2 py-0.5">GF</span>
+      </div>
+    </div>
+
+    <!-- Desserts (hidden) -->
+    <div id="tab-desserts" class="tab-content hidden grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+      <div class="menu-card border border-clay/20 p-6 hover:border-clay/60 transition-all group">
+        <div class="overflow-hidden mb-4 h-44">
+          <img src="https://images.unsplash.com/photo-1551024506-0bccd828d307?w=600&q=80&fit=crop" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="Pandan Panna Cotta">
+        </div>
+        <div class="flex justify-between items-start mb-2">
+          <h3 class="font-display text-xl font-light text-bark">Pandan Panna Cotta</h3>
+          <span class="text-clay font-display text-lg">IDR 75K</span>
+        </div>
+        <p class="text-bark/50 text-xs leading-relaxed">Silky pandan coconut milk panna cotta, palm sugar caramel, toasted coconut.</p>
+        <span class="inline-block mt-3 text-xs tracking-widest text-moss border border-moss/40 px-2 py-0.5">VG · GF</span>
+      </div>
+      <div class="menu-card border border-clay/20 p-6 hover:border-clay/60 transition-all group">
+        <div class="overflow-hidden mb-4 h-44">
+          <img src="https://images.unsplash.com/photo-1587314168485-3236d6710814?w=600&q=80&fit=crop" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="Matcha Lava">
+        </div>
+        <div class="flex justify-between items-start mb-2">
+          <h3 class="font-display text-xl font-light text-bark">Matcha Lava Cake</h3>
+          <span class="text-clay font-display text-lg">IDR 85K</span>
+        </div>
+        <p class="text-bark/50 text-xs leading-relaxed">Ceremonial grade matcha, white chocolate lava centre, vanilla bean ice cream.</p>
+      </div>
+    </div>
+
+    <!-- Drinks (hidden) -->
+    <div id="tab-drinks" class="tab-content hidden grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+      <div class="menu-card border border-clay/20 p-6 hover:border-clay/60 transition-all group">
+        <div class="overflow-hidden mb-4 h-44">
+          <img src="https://images.unsplash.com/photo-1536935338788-846bb9981813?w=600&q=80&fit=crop" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="Cocktail">
+        </div>
+        <div class="flex justify-between items-start mb-2">
+          <h3 class="font-display text-xl font-light text-bark">Bali Sunrise Spritz</h3>
+          <span class="text-clay font-display text-lg">IDR 120K</span>
+        </div>
+        <p class="text-bark/50 text-xs leading-relaxed">Balinese arak, passion fruit, lychee, sparkling yuzu water, rosemary.</p>
+      </div>
+      <div class="menu-card border border-clay/20 p-6 hover:border-clay/60 transition-all group">
+        <div class="overflow-hidden mb-4 h-44">
+          <img src="https://images.unsplash.com/photo-1563227812-0ea4c22e6cc8?w=600&q=80&fit=crop" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="Mocktail">
+        </div>
+        <div class="flex justify-between items-start mb-2">
+          <h3 class="font-display text-xl font-light text-bark">Jamu Tonic</h3>
+          <span class="text-clay font-display text-lg">IDR 65K</span>
+        </div>
+        <p class="text-bark/50 text-xs leading-relaxed">Traditional Balinese jamu, turmeric, ginger, honey, tonic water. Non-alcoholic.</p>
+        <span class="inline-block mt-3 text-xs tracking-widest text-moss border border-moss/40 px-2 py-0.5">NA · VG</span>
+      </div>
+    </div>
+
+    <div class="text-center mt-12 reveal">
+      <a href="#" class="btn-outline">Download Full Menu (PDF)</a>
+    </div>
+  </div>
+</section>
+
+<div class="divider mx-20"></div>
+
+<!-- ══════════════════════════════════════════
+     GALLERY
+══════════════════════════════════════════ -->
+<section id="gallery" class="py-24 px-6 lg:px-20">
+  <div class="max-w-7xl mx-auto">
+    <div class="text-center mb-16 reveal">
+      <p class="text-clay text-xs tracking-[.25em] uppercase mb-3">A Visual Taste</p>
+      <h2 class="font-display text-4xl lg:text-5xl font-light text-bark">Gallery</h2>
+    </div>
+    <div class="gallery-grid reveal">
+      <div class="g-tall overflow-hidden">
+        <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=800&q=80&fit=crop" class="w-full h-full object-cover hover:scale-105 transition-transform duration-700" alt="g1">
+      </div>
+      <div class="overflow-hidden">
+        <img src="https://images.unsplash.com/photo-1559339352-11d035aa65de?w=800&q=80&fit=crop" class="w-full h-48 object-cover hover:scale-105 transition-transform duration-700" alt="g2">
+      </div>
+      <div class="overflow-hidden">
+        <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=800&q=80&fit=crop" class="w-full h-48 object-cover hover:scale-105 transition-transform duration-700" alt="g3">
+      </div>
+      <div class="overflow-hidden">
+        <img src="https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=800&q=80&fit=crop" class="w-full h-48 object-cover hover:scale-105 transition-transform duration-700" alt="g4">
+      </div>
+      <div class="overflow-hidden">
+        <img src="https://images.unsplash.com/photo-1551218808-94e220e084d2?w=800&q=80&fit=crop" class="w-full h-48 object-cover hover:scale-105 transition-transform duration-700" alt="g5">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     PARALLAX QUOTE BAND
+══════════════════════════════════════════ -->
+<div class="parallax-band py-28 px-6 lg:px-20 text-center reveal">
+  <p class="text-clay text-xs tracking-[.25em] uppercase mb-6">Our Philosophy</p>
+  <blockquote class="font-display text-white font-light leading-tight max-w-3xl mx-auto"
+              style="font-size:clamp(2rem,4.5vw,3.5rem)">
+    "Food is memory. Every plate we serve<br>
+    carries the <em class="italic text-clay">spirit of a place</em>."
+  </blockquote>
+  <p class="text-white/40 text-sm mt-6 tracking-widest">— Chef Aditya Wibawa, Head Chef & Co-Founder</p>
+</div>
+
+<!-- ══════════════════════════════════════════
+     TESTIMONIALS
+══════════════════════════════════════════ -->
+<section class="py-24 px-6 lg:px-20 bg-linen">
+  <div class="max-w-4xl mx-auto text-center reveal">
+    <p class="text-clay text-xs tracking-[.25em] uppercase mb-3">Guest Reviews</p>
+    <h2 class="font-display text-4xl font-light text-bark mb-12">What Guests Say</h2>
+
+    <div id="testimonials" class="relative min-h-44">
+      <div class="testimonial-slide active">
+        <div class="flex justify-center gap-1 mb-4">
+          <span class="star">★★★★★</span>
+        </div>
+        <p class="font-display text-2xl font-light text-bark/80 italic leading-relaxed mb-6">
+          "Without a doubt the best dining experience we had in two weeks in Bali. The Wagyu Rendang completely blew our minds."
+        </p>
+        <p class="text-xs tracking-widest uppercase text-terra/50">Sarah & Tom, Sydney — Google Reviews</p>
+      </div>
+      <div class="testimonial-slide">
+        <div class="flex justify-center gap-1 mb-4">
+          <span class="star">★★★★★</span>
+        </div>
+        <p class="font-display text-2xl font-light text-bark/80 italic leading-relaxed mb-6">
+          "The ambiance is stunning. Pandan Panna Cotta is otherworldly. We went back four nights in a row."
+        </p>
+        <p class="text-xs tracking-widest uppercase text-terra/50">Marcus V., Amsterdam — TripAdvisor</p>
+      </div>
+      <div class="testimonial-slide">
+        <div class="flex justify-center gap-1 mb-4">
+          <span class="star">★★★★★</span>
+        </div>
+        <p class="font-display text-2xl font-light text-bark/80 italic leading-relaxed mb-6">
+          "KARA manages to feel both deeply local and completely modern. It's rare. Don't miss the Jimbaran Barramundi."
+        </p>
+        <p class="text-xs tracking-widest uppercase text-terra/50">Claire M., London — Condé Nast Traveller</p>
+      </div>
+    </div>
+
+    <div class="flex justify-center gap-2 mt-8">
+      <button onclick="prevTestimonial()" class="w-8 h-8 border border-clay/30 hover:border-clay text-clay text-xs transition-colors">←</button>
+      <button onclick="nextTestimonial()" class="w-8 h-8 border border-clay/30 hover:border-clay text-clay text-xs transition-colors">→</button>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     EVENTS & CATERING
+══════════════════════════════════════════ -->
+<section id="events" class="py-24 px-6 lg:px-20">
+  <div class="max-w-7xl mx-auto">
+    <div class="grid lg:grid-cols-2 gap-16 items-center mb-20">
+      <div class="reveal">
+        <p class="text-clay text-xs tracking-[.25em] uppercase mb-3">Celebrate with Us</p>
+        <h2 class="font-display text-4xl lg:text-5xl font-light text-bark leading-tight">Events &<br><em class="italic">Catering</em></h2>
+        <div class="divider my-8 w-24"></div>
+        <p class="text-bark/60 text-sm leading-relaxed font-light mb-6">
+          From intimate birthday dinners to full-scale wedding receptions, our events team creates bespoke culinary experiences that leave a lasting impression. We bring KARA's kitchen to your villa, resort, or venue.
+        </p>
+        <ul class="space-y-3 mb-8">
+          <li class="flex items-center gap-3 text-sm text-bark/70"><span class="text-clay">✦</span> Private dining rooms (up to 30 pax)</li>
+          <li class="flex items-center gap-3 text-sm text-bark/70"><span class="text-clay">✦</span> Full venue buyout (up to 150 pax)</li>
+          <li class="flex items-center gap-3 text-sm text-bark/70"><span class="text-clay">✦</span> Off-site villa catering across Bali</li>
+          <li class="flex items-center gap-3 text-sm text-bark/70"><span class="text-clay">✦</span> Bespoke menus & dietary requirements</li>
+          <li class="flex items-center gap-3 text-sm text-bark/70"><span class="text-clay">✦</span> Bar packages & sommelier service</li>
+        </ul>
+        <a href="mailto:events@karabali.com" class="btn-gold">Enquire Now</a>
+      </div>
+      <div class="reveal reveal-delay-2">
+        <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=800&q=80&fit=crop" class="w-full h-80 lg:h-96 object-cover" alt="events">
+      </div>
+    </div>
+
+    <!-- Upcoming Events -->
+    <div class="reveal">
+      <p class="text-clay text-xs tracking-[.25em] uppercase mb-8">Upcoming at KARA</p>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="border border-clay/20 p-6 hover:border-clay/50 transition-all">
+          <p class="text-clay text-xs tracking-widest mb-2">SAT 19 APR</p>
+          <h3 class="font-display text-xl font-light text-bark mb-2">Full Moon Dinner</h3>
+          <p class="text-bark/50 text-xs leading-relaxed mb-4">8-course tasting menu under the stars. Limited to 24 guests. Paired wines available.</p>
+          <a href="#" class="text-xs tracking-widest uppercase text-clay border-b border-clay/40 pb-0.5 hover:border-clay transition-colors">Book Now →</a>
+        </div>
+        <div class="border border-clay/20 p-6 hover:border-clay/50 transition-all">
+          <p class="text-clay text-xs tracking-widest mb-2">FRI 25 APR</p>
+          <h3 class="font-display text-xl font-light text-bark mb-2">Jazz & Sake Night</h3>
+          <p class="text-bark/50 text-xs leading-relaxed mb-4">Live jazz quartet, curated sake flight, and a 4-course Japanese-inspired menu.</p>
+          <a href="#" class="text-xs tracking-widest uppercase text-clay border-b border-clay/40 pb-0.5 hover:border-clay transition-colors">Book Now →</a>
+        </div>
+        <div class="border border-clay/20 p-6 hover:border-clay/50 transition-all">
+          <p class="text-clay text-xs tracking-widest mb-2">SUN 4 MAY</p>
+          <h3 class="font-display text-xl font-light text-bark mb-2">Sunday Brunch Club</h3>
+          <p class="text-bark/50 text-xs leading-relaxed mb-4">Free-flow cocktails, dim sum stations, and live acoustic music 10AM–3PM.</p>
+          <a href="#" class="text-xs tracking-widest uppercase text-clay border-b border-clay/40 pb-0.5 hover:border-clay transition-colors">Book Now →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     GROUP BOOKING
+══════════════════════════════════════════ -->
+<section id="group" class="py-24 px-6 lg:px-20 bg-bark text-ivory">
+  <div class="max-w-7xl mx-auto grid lg:grid-cols-2 gap-16 items-center">
+    <div class="reveal">
+      <p class="text-clay text-xs tracking-[.25em] uppercase mb-3">Large Gatherings</p>
+      <h2 class="font-display text-4xl lg:text-5xl font-light leading-tight">
+        Group<br><em class="italic text-clay">Booking</em>
+      </h2>
+      <div class="h-px bg-clay/30 my-8 w-24"></div>
+      <p class="text-ivory/60 text-sm leading-relaxed font-light mb-4">
+        Planning a corporate dinner, hen/bucks party, or family reunion in Bali? We specialise in groups of 7 or more and offer tailored packages to suit any budget and preference.
+      </p>
+      <p class="text-ivory/60 text-sm leading-relaxed font-light mb-8">
+        Our dedicated group coordinator will guide you through every detail — from menu selection and dietary requirements to table layouts and entertainment.
+      </p>
+      <div class="grid grid-cols-2 gap-4 mb-8">
+        <div class="border border-clay/25 p-4">
+          <p class="font-display text-3xl text-clay font-light">7+</p>
+          <p class="text-ivory/40 text-xs tracking-widest mt-1">Min. Guests</p>
+        </div>
+        <div class="border border-clay/25 p-4">
+          <p class="font-display text-3xl text-clay font-light">150</p>
+          <p class="text-ivory/40 text-xs tracking-widest mt-1">Max Capacity</p>
+        </div>
+      </div>
+    </div>
+    <div class="reveal reveal-delay-2">
+      <div class="border border-clay/20 p-8">
+        <p class="font-display text-2xl font-light mb-6">Group Inquiry</p>
+        <div class="space-y-5">
+          <div>
+            <label class="text-xs tracking-widest uppercase text-ivory/40 block mb-1">Your Name</label>
+            <input class="inp inp-dark" placeholder="Full name">
+          </div>
+          <div>
+            <label class="text-xs tracking-widest uppercase text-ivory/40 block mb-1">Email</label>
+            <input class="inp inp-dark" placeholder="you@company.com">
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="text-xs tracking-widest uppercase text-ivory/40 block mb-1">Date</label>
+              <input class="inp inp-dark" type="date">
+            </div>
+            <div>
+              <label class="text-xs tracking-widest uppercase text-ivory/40 block mb-1">Group Size</label>
+              <input class="inp inp-dark" placeholder="e.g. 25">
+            </div>
+          </div>
+          <div>
+            <label class="text-xs tracking-widest uppercase text-ivory/40 block mb-1">Occasion</label>
+            <select class="inp inp-dark">
+              <option>Corporate Dinner</option>
+              <option>Wedding Reception</option>
+              <option>Birthday Celebration</option>
+              <option>Hen / Bucks Party</option>
+              <option>Family Gathering</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs tracking-widest uppercase text-ivory/40 block mb-1">Message</label>
+            <input class="inp inp-dark" placeholder="Tell us about your event…">
+          </div>
+          <button class="btn-gold w-full mt-2">Send Inquiry</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     RESERVATION SECTION (standalone)
+══════════════════════════════════════════ -->
+<section id="rsvp" class="py-24 px-6 lg:px-20 bg-clay/8">
+  <div class="max-w-2xl mx-auto text-center reveal">
+    <p class="text-clay text-xs tracking-[.25em] uppercase mb-3">Join Us</p>
+    <h2 class="font-display text-4xl lg:text-5xl font-light text-bark mb-4">Reserve Your Table</h2>
+    <p class="text-bark/50 text-sm mb-10 font-light">We recommend booking in advance, especially for Friday and Saturday evenings.</p>
+    <button class="btn-gold text-base px-12 py-4" onclick="toggleModal(true)">Make a Reservation</button>
+    <p class="text-bark/30 text-xs mt-5">Or call us directly: <a href="tel:+62361123456" class="underline hover:text-clay transition-colors">+62 361 123 456</a></p>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     ABOUT (Full)
+══════════════════════════════════════════ -->
+<section id="about" class="py-24 px-6 lg:px-20">
+  <div class="max-w-7xl mx-auto">
+    <div class="text-center mb-20 reveal">
+      <p class="text-clay text-xs tracking-[.25em] uppercase mb-3">The People</p>
+      <h2 class="font-display text-4xl lg:text-5xl font-light text-bark">About KARA</h2>
+    </div>
+    <div class="grid lg:grid-cols-3 gap-8 mb-20">
+      <div class="lg:col-span-2 reveal">
+        <p class="text-bark/70 text-base leading-loose font-light mb-4">
+          KARA — meaning <em class="italic text-clay">"pure flow"</em> in ancient Sanskrit — was founded in 2013 by Chef Aditya Wibawa and his partner Lena Sørensen, a Danish food stylist who fell in love with Bali (and with Aditya) during a travel assignment.
+        </p>
+        <p class="text-bark/70 text-base leading-loose font-light mb-4">
+          Aditya trained under Michelin-starred kitchens in Tokyo, Bangkok, and Copenhagen before returning to his home island with a singular vision: to create a restaurant that celebrates the meeting point of cultures, just as Bali itself always has.
+        </p>
+        <p class="text-bark/70 text-base leading-loose font-light">
+          Today KARA's team of 32 is a fusion of its own — Indonesian, Japanese, Australian, and French cooks working side by side in our open-plan kitchen, which guests can watch in action from every table.
+        </p>
+      </div>
+      <div class="reveal reveal-delay-2 flex flex-col gap-4">
+        <img src="https://images.unsplash.com/photo-1577219491135-ce391730fb2c?w=600&q=80&fit=crop&crop=face" class="w-full h-48 object-cover" alt="Chef">
+        <div>
+          <p class="font-display text-xl font-light text-bark">Chef Aditya Wibawa</p>
+          <p class="text-clay text-xs tracking-widest mt-1">Head Chef & Co-Founder</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Press -->
+    <div class="border-t border-clay/15 pt-12 reveal">
+      <p class="text-xs tracking-[.25em] uppercase text-bark/30 text-center mb-8">As Featured In</p>
+      <div class="flex flex-wrap justify-center items-center gap-8 lg:gap-16 opacity-40">
+        <span class="font-display text-2xl font-light text-bark tracking-widest">Vogue</span>
+        <span class="font-display text-2xl font-light text-bark tracking-widest">Condé Nast</span>
+        <span class="font-display text-2xl font-light text-bark tracking-widest">Wallpaper*</span>
+        <span class="font-display text-2xl font-light text-bark tracking-widest">Monocle</span>
+        <span class="font-display text-2xl font-light text-bark tracking-widest">Food & Wine</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     BLOG
+══════════════════════════════════════════ -->
+<section id="blog" class="py-24 px-6 lg:px-20 bg-linen">
+  <div class="max-w-7xl mx-auto">
+    <div class="flex justify-between items-end mb-16 reveal">
+      <div>
+        <p class="text-clay text-xs tracking-[.25em] uppercase mb-3">Stories & Recipes</p>
+        <h2 class="font-display text-4xl lg:text-5xl font-light text-bark">Journal</h2>
+      </div>
+      <a href="#" class="hidden sm:block text-xs tracking-widest uppercase text-clay border-b border-clay/40 pb-0.5 hover:border-clay transition-colors">All Articles →</a>
+    </div>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+      <article class="blog-card group reveal">
+        <div class="overflow-hidden mb-4">
+          <img src="https://images.unsplash.com/photo-1466637574441-749b8f19452f?w=700&q=80&fit=crop" class="w-full h-52 object-cover" alt="blog1">
+        </div>
+        <p class="text-clay text-xs tracking-widest uppercase mb-2">Recipe · 4 min read</p>
+        <h3 class="font-display text-xl font-light text-bark mb-2 group-hover:text-clay transition-colors">How to Make the Perfect Pandan Panna Cotta at Home</h3>
+        <p class="text-bark/50 text-xs leading-relaxed">Our pastry chef shares the secrets behind our most-requested dessert…</p>
+        <a href="#" class="inline-block mt-4 text-xs tracking-widest uppercase text-clay border-b border-clay/30 pb-0.5 hover:border-clay transition-colors">Read More</a>
+      </article>
+      <article class="blog-card group reveal reveal-delay-1">
+        <div class="overflow-hidden mb-4">
+          <img src="https://images.unsplash.com/photo-1490645935967-10de6ba17061?w=700&q=80&fit=crop" class="w-full h-52 object-cover" alt="blog2">
+        </div>
+        <p class="text-clay text-xs tracking-widest uppercase mb-2">Culture · 6 min read</p>
+        <h3 class="font-display text-xl font-light text-bark mb-2 group-hover:text-clay transition-colors">Why Bali's Farms Are the Real Backbone of Our Menu</h3>
+        <p class="text-bark/50 text-xs leading-relaxed">A trip to our Tabanan supplier reveals the extraordinary lengths they go to…</p>
+        <a href="#" class="inline-block mt-4 text-xs tracking-widest uppercase text-clay border-b border-clay/30 pb-0.5 hover:border-clay transition-colors">Read More</a>
+      </article>
+      <article class="blog-card group reveal reveal-delay-2">
+        <div class="overflow-hidden mb-4">
+          <img src="https://images.unsplash.com/photo-1504754524776-8f4f37790ca0?w=700&q=80&fit=crop" class="w-full h-52 object-cover" alt="blog3">
+        </div>
+        <p class="text-clay text-xs tracking-widest uppercase mb-2">Interview · 8 min read</p>
+        <h3 class="font-display text-xl font-light text-bark mb-2 group-hover:text-clay transition-colors">Chef Aditya on the Dish That Changed His Life</h3>
+        <p class="text-bark/50 text-xs leading-relaxed">A bowl of ramen in Fukuoka sparked an entirely new culinary philosophy…</p>
+        <a href="#" class="inline-block mt-4 text-xs tracking-widest uppercase text-clay border-b border-clay/30 pb-0.5 hover:border-clay transition-colors">Read More</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     FOOTER
+══════════════════════════════════════════ -->
+<footer class="bg-smoke text-ivory/60 px-6 lg:px-20 pt-20 pb-10">
+  <div class="max-w-7xl mx-auto grid sm:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
+
+    <!-- Brand -->
+    <div class="lg:col-span-1">
+      <div class="flex items-center gap-2 mb-4">
+        <span class="text-clay">✦</span>
+        <span class="font-display text-2xl tracking-[.15em] text-ivory font-light">KARA</span>
+      </div>
+      <p class="text-xs leading-relaxed mb-6 font-light">
+        A fusion kitchen celebrating the meeting of worlds — rooted in Bali, inspired by the globe.
+      </p>
+      <!-- Social -->
+      <div class="flex gap-4">
+        <a href="https://instagram.com" target="_blank" class="w-8 h-8 border border-ivory/15 flex items-center justify-center text-ivory/40 hover:text-clay hover:border-clay transition-all text-xs">IG</a>
+        <a href="https://facebook.com" target="_blank" class="w-8 h-8 border border-ivory/15 flex items-center justify-center text-ivory/40 hover:text-clay hover:border-clay transition-all text-xs">FB</a>
+        <a href="https://tiktok.com" target="_blank" class="w-8 h-8 border border-ivory/15 flex items-center justify-center text-ivory/40 hover:text-clay hover:border-clay transition-all text-xs">TK</a>
+        <a href="https://tripadvisor.com" target="_blank" class="w-8 h-8 border border-ivory/15 flex items-center justify-center text-ivory/40 hover:text-clay hover:border-clay transition-all text-xs" title="TripAdvisor">TA</a>
+      </div>
+    </div>
+
+    <!-- Contact -->
+    <div>
+      <p class="text-ivory text-xs tracking-[.2em] uppercase mb-5">Contact</p>
+      <ul class="space-y-3 text-xs font-light">
+        <li><a href="tel:+62361123456" class="hover:text-clay transition-colors">+62 361 123 456</a></li>
+        <li><a href="mailto:hello@karabali.com" class="hover:text-clay transition-colors">hello@karabali.com</a></li>
+        <li><a href="mailto:events@karabali.com" class="hover:text-clay transition-colors">events@karabali.com</a></li>
+        <li><a href="mailto:reservations@karabali.com" class="hover:text-clay transition-colors">reservations@karabali.com</a></li>
+      </ul>
+    </div>
+
+    <!-- Address & Hours -->
+    <div>
+      <p class="text-ivory text-xs tracking-[.2em] uppercase mb-5">Find Us</p>
+      <p class="text-xs leading-relaxed font-light mb-5">
+        Lorem Ipsum<br>
+        Lorem Ipsum<br>
+        Lorem Ipsum<br>
+        Lorem Ipsum
+      </p>
+      <p class="text-ivory text-xs tracking-[.2em] uppercase mb-3">Opening Hours</p>
+      <ul class="text-xs space-y-1 font-light">
+        <li class="flex justify-between gap-6"><span>Mon – Thu</span><span class="text-ivory/40">12:00 – 22:30</span></li>
+        <li class="flex justify-between gap-6"><span>Fri – Sat</span><span class="text-ivory/40">12:00 – 23:30</span></li>
+        <li class="flex justify-between gap-6"><span>Sunday</span><span class="text-ivory/40">10:00 – 22:00</span></li>
+        <li class="flex justify-between gap-6 mt-2"><span class="text-clay">Kitchen closes</span><span class="text-clay/60">1 hr before closing</span></li>
+      </ul>
+    </div>
+
+    <!-- Newsletter -->
+    <div>
+      <p class="text-ivory text-xs tracking-[.2em] uppercase mb-5">Stay in the Loop</p>
+      <p class="text-xs font-light leading-relaxed mb-4">Get exclusive event invites, seasonal menus & stories from the kitchen.</p>
+      <div class="flex flex-col gap-3">
+        <input class="inp inp-dark text-xs" placeholder="Your email address">
+        <button class="btn-gold text-xs py-3 px-6 w-full text-center">Subscribe</button>
+      </div>
+      <p class="text-ivory/20 text-xs mt-3">No spam, ever. Unsubscribe anytime.</p>
+    </div>
+  </div>
+
+  <!-- Bottom bar -->
+  <div class="border-t border-ivory/8 pt-8 flex flex-col sm:flex-row justify-between items-center gap-4">
+    <p class="text-xs text-ivory/25">© 2026 KARA Fusion Kitchen & Bar. All rights reserved.</p>
+    <div class="flex gap-6">
+      <a href="#" class="text-xs text-ivory/25 hover:text-clay transition-colors">Privacy Policy</a>
+      <a href="#" class="text-xs text-ivory/25 hover:text-clay transition-colors">Terms of Use</a>
+      <a href="#" class="text-xs text-ivory/25 hover:text-clay transition-colors">Sitemap</a>
+    </div>
+  </div>
+</footer>
+
+<!-- ══════════════════════════════════════════
+     SCRIPTS
+══════════════════════════════════════════ -->
+<script>
+// ── CURSOR ──
+const cursor = document.getElementById('cursor');
+document.addEventListener('mousemove', e => {
+  cursor.style.left = e.clientX + 'px';
+  cursor.style.top  = e.clientY + 'px';
+});
+document.querySelectorAll('a, button, .menu-card, .blog-card').forEach(el => {
+  el.addEventListener('mouseenter', () => cursor.classList.add('expand'));
+  el.addEventListener('mouseleave', () => cursor.classList.remove('expand'));
+});
+
+// ── NAVBAR SCROLL ──
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 40);
+});
+
+// ── MOBILE MENU ──
+let menuOpen = false;
+function toggleMobileMenu() {
+  menuOpen = !menuOpen;
+  document.getElementById('mobile-menu').classList.toggle('open', menuOpen);
+}
+
+// ── MODAL ──
+function toggleModal(state) {
+  document.getElementById('modal').classList.toggle('open', state);
+  document.body.style.overflow = state ? 'hidden' : '';
+}
+function closeModal(e) {
+  if (e.target === document.getElementById('modal')) toggleModal(false);
+}
+
+// ── MENU TABS ──
+function switchTab(btn, tab) {
+  document.querySelectorAll('.tab-btn').forEach(b => { b.classList.remove('active'); b.classList.add('text-bark/40'); });
+  btn.classList.add('active'); btn.classList.remove('text-bark/40');
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.add('hidden'));
+  const el = document.getElementById('tab-' + tab);
+  el.classList.remove('hidden');
+  el.querySelectorAll('.menu-card').forEach((c, i) => {
+    c.style.opacity = 0; c.style.transform = 'translateY(20px)';
+    setTimeout(() => { c.style.transition = 'opacity .5s ease, transform .5s ease'; c.style.opacity = 1; c.style.transform = 'translateY(0)'; }, i * 80);
+  });
+}
+
+// ── TESTIMONIALS ──
+let tIdx = 0;
+const slides = document.querySelectorAll('.testimonial-slide');
+function showT(n) {
+  slides.forEach(s => s.classList.remove('active'));
+  tIdx = (n + slides.length) % slides.length;
+  slides[tIdx].classList.add('active');
+}
+function nextTestimonial() { showT(tIdx + 1); }
+function prevTestimonial() { showT(tIdx - 1); }
+setInterval(nextTestimonial, 5000);
+
+// ── SCROLL REVEAL ──
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
